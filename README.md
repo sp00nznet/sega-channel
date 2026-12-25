@@ -111,7 +111,7 @@ Special thanks to:
 - **Chuck Guzis / Sydex** -- Data tape expert who digitized Ray's tape backups (in memoriam)
 - **RisingFromRuins & Nathan Misner (infochunk)** -- Cracked the Sega Channel data formats to extract the ROMs
 - **Dustin Hubbard (Hubz) / [Gaming Alexandria](https://www.gamingalexandria.com/)** -- Hosts and shares the recovered ROM data
-- **[Sega Retro](https://segaretro.org/)**, **[The Cutting Room Floor](https://tcrf.net/)**, and **[Hidden Palace](https://hiddenpalace.org/)** -- For documenting everything known about Sega Channel
+- **[Sega Retro](https://segaretro.org/)**, **[The Cutting Room Floor](https://tcrf.net/)**, and **Hidden Palace** -- For documenting everything known about Sega Channel
 
 The full story: ["Don't Just Watch TV: The Secrets of Sega Channel"](https://gamehistory.org/segachannel/) by Phil Salvador, VGHF.
 
