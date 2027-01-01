@@ -24,6 +24,7 @@ that emulates the adapter.
 | Saved games | Yes, one file per game |
 | Menu ROMs from before June 1995, game guides, `SCMENU.BIN` | No |
 | More games in a category than the original had | No, only the same number or fewer |
+| News pages with pages of their own (contests in some 1996 menus) | No, they end in a "not in your game folder" message |
 | A real Genesis with a real adapter | No, emulator only |
 
 ## Getting started
@@ -54,7 +55,7 @@ In the same window, on either system:
 
 ```bash
 git clone https://github.com/sp00nznet/sega-channel
-git clone https://github.com/sp00nznet/genesis-plus-gx-sega-channel
+git clone --depth 1 https://github.com/sp00nznet/genesis-plus-gx-sega-channel
 cd genesis-plus-gx-sega-channel/sdl
 make -f Makefile.sdl2
 ```
@@ -114,7 +115,8 @@ In the window from step 2:
 ./gen_sdl2 sega_channel.bin
 ```
 
-The menu takes about ten seconds to appear. Then:
+The menu appears after about 15 seconds of introduction. F2 switches to full
+screen. Then:
 
 | Key | In the menu | On the controller |
 |---|---|---|

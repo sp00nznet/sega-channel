@@ -54,6 +54,11 @@ def _page_refs(rom, node):
     return titles, descriptions
 
 
+def _button_node(rom, node, button):
+    """The screen behind a button of a game's page."""
+    return _long(rom, _long(rom, _long(rom, node + 8) + 4 * button) + 16)
+
+
 def _items(rom, node):
     """Read a node's items: cursor state, title and the node each one opens."""
     table = _long(rom, node + 8)
@@ -70,6 +75,17 @@ def _items(rom, node):
     return items
 
 
+def _is_game(rom, node, title):
+    """Tell a game's page from a news page.
+
+    Most games have two buttons, GAME and HELP. One sent in parts has more, and
+    their screens are called "<title> Part One"; the buttons of news pages aren't."""
+    if rom[node + 0x12] <= 2:
+        return rom[node + 0x12] == 2
+    refs = _page_refs(rom, _button_node(rom, node, 0))[0]
+    return bool(refs) and _text(rom, _long(rom, refs[0])).strip().lower().startswith(title.lower())
+
+
 def read_menu(rom):
     """Return the menu as [{'name', 'refs', 'node', 'games': [{'title', 'refs', 'node'}]}].
 
@@ -78,9 +94,8 @@ def read_menu(rom):
         categories = _items(rom, ROOT)
         for category in categories:
             category['name'] = category.pop('title')
-            # A game's page has two buttons, GAME and HELP; a news page has none
             category['games'] = [g for g in _items(rom, category['node'])
-                                 if rom[g['node'] + 0x12] == 2]
+                                 if _is_game(rom, g['node'], g['title'])]
     except (MenuError, IndexError, ValueError) as error:
         raise MenuError(f'not a Sega Channel menu ROM this tool knows ({error})') from error
     if not any(c['games'] for c in categories):
@@ -151,21 +166,23 @@ class _Patcher:
         for ref in refs:
             struct.pack_into('>I', self.rom, ref, new)
 
-    def set_title(self, item, title, width):
-        self._put(item['refs'], _centered(title, width))
+    def set_title(self, item, title, width, scrolls=False):
+        text = _centered(title, width)
+        # A scrolling list draws over the previous title, so spaces have to cover it
+        self._put(item['refs'], text.ljust(width) if scrolls else text)
 
     def set_page(self, node, title, description):
         """Set the title and description of a game's page, and the title on
-        the loading screens behind its two buttons."""
+        the loading screens behind its buttons."""
         titles, descriptions = _page_refs(self.rom, node)
         if not titles:
             self.warnings.append(f'the page of "{title}" keeps its original picture')
         lines = textwrap.wrap(clean(description), DESCRIPTION_WIDTH)[:DESCRIPTION_LINES]
         self._put(descriptions, '\n'.join(lines))
         self._put(titles, _centered(title, PAGE_WIDTH))
-        for button in range(2):
-            item = _long(self.rom, _long(self.rom, node + 8) + 4 * button)
-            self._put(_page_refs(self.rom, _long(self.rom, item + 16))[0], _centered(title, PAGE_WIDTH))
+        for button in range(self.rom[node + 0x12]):
+            self._put(_page_refs(self.rom, _button_node(self.rom, node, button))[0],
+                      _centered(title, PAGE_WIDTH))
 
     def set_game_count(self, category, count):
         node = category['node']
@@ -229,8 +246,9 @@ def patch_rom(rom, catalog):
                                         'characters a list shows')
             patcher.set_page(entry['node'], game['title'], game.get('description', ''))
     for wanted, slot in changes:
+        scrolls = rom[slot['node'] + 0x12] > rom[slot['node'] + 0x11]
         for game, entry in zip(wanted['games'], slot['games']):
-            patcher.set_title(entry, game['title'], LIST_WIDTH)
+            patcher.set_title(entry, game['title'], LIST_WIDTH, scrolls)
         patcher.set_title(slot, wanted['name'], CATEGORY_WIDTH)
         # Shorten the list, unless news pages share it with the games
         if len(wanted['games']) < len(slot['games']) == rom[slot['node'] + 0x12]:

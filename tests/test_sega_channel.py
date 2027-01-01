@@ -47,7 +47,7 @@ def fake_menu_rom():
                           for row, text in texts)
         start = put(script)
         return put(long(start, start + len(script), put(long(*items)) if items else 0, 0, 0)[:16]
-                   + bytes([1, len(items), len(items), len(items)]))
+                   + bytes([1, min(len(items), 2), len(items), len(items)]))
 
     def page(title):
         name, text = put(title.encode() + b'\0'), put(b'About this game.\0')
@@ -93,6 +93,8 @@ class Patching(unittest.TestCase):
                                            ('test sports', ['X', 'Y'])])
         self.assertEqual(rom_patcher.read_catalog(patched)['categories'][0]['games'][0]['description'], 'New text')
         self.assertEqual(len(warnings), 2, warnings)
+        self.assertIn(b'B'.center(29) + b'\0', patched)     # the list scrolls
+        self.assertIn(b' X\0', patched)                     # this one doesn't
 
     def test_bad_input(self):
         for rom in b'', b'\xff' * 0x200000, fake_menu_rom()[:0x100410]:
