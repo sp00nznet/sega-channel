@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Menu ROM</h2>
+  {% if categories is none %}
+  <p>Choose your Sega Channel menu ROM. You can then put your own games in its lists.</p>
+  {% else %}
+  <p>Change the lists below, save, then download the patched ROM and open it in the emulator.</p>
+  {% endif %}
+  <div class="row">
+    <form method="POST" action="{{ url_for('menu_upload') }}" enctype="multipart/form-data" class="row">
+      <input type="file" name="rom" required aria-label="Menu ROM">
+      <button>{{ 'Open' if categories is none else 'Open another' }}</button>
+    </form>
+  </div>
+</div>
+
+{% if categories is not none %}
+<div class="card">
+  <h2>Shortcuts</h2>
+  <div class="row">
+    <form method="POST" action="{{ url_for('menu_fill') }}" onsubmit="return confirm('Replace every title?')">
+      <button>Fill with random games of mine</button>
+    </form>
+    <a class="button" href="{{ url_for('menu_export') }}">Save catalog file</a>
+    <form method="POST" action="{{ url_for('menu_import') }}" enctype="multipart/form-data" class="row">
+      <input type="file" name="catalog" required accept=".json" aria-label="Catalog file">
+      <button>Load catalog file</button>
+    </form>
+  </div>
+</div>
+
+<datalist id="files">{% for game in library.games.values() %}<option value="{{ game.path.name }}">{% endfor %}</datalist>
+<form method="POST" action="{{ url_for('menu_save') }}">
+  <div class="card sticky row">
+    <button class="green">Save</button>
+    <a class="button" href="{{ url_for('menu_download') }}">Download patched ROM</a>
+    <span>"Plays" shows what the server finds by name. Type a file name to choose another.</span>
+  </div>
+  {% for category in categories %}
+  {% set c = loop.index0 %}
+  <div class="card">
+    <input class="category" name="category" value="{{ category.name }}" maxlength="{{ category_width }}" aria-label="Category name">
+    <table>
+      <tr><th style="width:30%">Title</th><th>Description</th><th style="width:30%">Plays</th></tr>
+      {% for row in category.rows %}
+      <tr>
+        <td><input name="title{{ c }}" value="{{ row.title }}" maxlength="{{ list_width }}" aria-label="Title"></td>
+        <td><input name="description{{ c }}" value="{{ row.description }}" maxlength="220" aria-label="Description"></td>
+        <td><input name="file{{ c }}" value="{{ row.assigned }}" list="files" aria-label="Game file"
+             placeholder="{{ row.found or ('not in your games' if row.title) }}" {% if not row.found %}class="missing"{% endif %}></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endfor %}
+</form>
+{% endif %}
+{% endblock %}

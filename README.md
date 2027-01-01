@@ -1,132 +1,185 @@
 # Sega Channel Revival
 
-**Bringing back the magic of Sega Channel -- the world's first video game streaming service.**
+Sega Channel (1994 to 1998) sent Genesis games to your TV over the cable line:
+an adapter in the cartridge slot, a new menu every month, about 50 games to pick
+from. This project makes those menus work again. You start an original Sega
+Channel menu ROM in an emulator, pick a title, and a small server on your
+computer sends the game from your own collection.
 
-![Custom Menus - Movie Theater Theme](docs/custommenus_theater.png)
+![Browsing a Sega Channel menu, starting a game and returning to the menu](docs/hero.gif)
 
-Back in 1994, Sega did something nobody else was doing: they streamed Genesis games directly to your TV through your cable connection. No cartridges. No trips to the store. Just a special adapter in your cartridge slot, a monthly subscription, and 50 games rotating every month. It was actual magic.
+There are two parts: this repository (the Python server, its web page and the
+menu patcher) and
+[a Genesis Plus GX fork](https://github.com/sp00nznet/genesis-plus-gx-sega-channel)
+that emulates the adapter.
 
-This project reverse-engineers the Sega Channel adapter hardware and builds a modern backend server so the original menu ROMs can browse, select, and play games -- streamed from your own collection.
+## What works
 
-## Custom Menus on Real Sega Channel ROMs
+| | |
+|---|---|
+| Menu ROMs from June 1995 to 1997 (US, Canadian, PAL) | Yes |
+| Picking a game starts the one with that title from your folder | Yes, and you can choose the file yourself |
+| Your own categories, titles and descriptions in the menu | Yes, with the menu's graphics and music kept |
+| Going back to the menu from a game | Yes, with Backspace |
+| Saved games | Yes, one file per game |
+| Menu ROMs from before June 1995, game guides, `SCMENU.BIN` | No |
+| More games in a category than the original had | No, only the same number or fewer |
+| A real Genesis with a real adapter | No, emulator only |
 
-The ROM patcher works with any of the original monthly menu ROMs, each with its own seasonal theme:
+## Getting started
 
-![Dragon & Knight Theme](docs/custommenus_dragon.png)
-![Snowboarding Theme](docs/custommenus_snow.png)
+You need a Windows or Linux computer, a Sega Channel menu ROM, and Genesis games
+that you own as ROM files (`.bin`, `.gen`, `.md`, `.smd`, or a `.zip` with one of
+them). No ROMs are included, and this project can't help you find any.
 
-Every month brought a different look -- medieval castles with knights and dragons, snowboarding mountains, movie theaters, spinning pumpkins for Halloween, autumn leaves for Thanksgiving. The ROM patcher preserves all of these original animations and graphics while letting you customize the game list.
+### 1. Install the tools
 
-## What's Here
-
-### Backend Server (`server/`)
-A Python server that replaces the cable TV headend. It serves your ROM library to the emulator over TCP.
-
-- **810+ games** loaded directly from zipped ROM files
-- **Web management UI** at `http://localhost:8080`
-- Game catalog, ROM library browser, queue system
-- Custom SCMENU.BIN generator
-
-![Web Server Dashboard](docs/webserver.png)
-
-### Visual ROM Editor (Web UI)
-Upload any Sega Channel menu ROM and edit it visually in your browser. The editor shows the full menu structure — categories on the left, edit panel on the right. Click any entry to rename it, assign a game from your 810+ ROM library, and export the patched ROM.
-
-- Upload any SC menu ROM (US, Canadian, PAL, prototype)
-- See all 60 entries: 10 categories + 50 games, color-coded
-- Edit titles with live character count vs field limit
-- Assign server game IDs from a searchable dropdown
-- Export patched ROM — preserves original theme and animations
-- Works with all monthly menu variants (dragon, snowboard, theater, pumpkins...)
-
-Access at `http://localhost:8080/editor`
-
-### ROM Patcher (`tools/rom_patcher.py`)
-Command-line tool for batch patching. Takes a JSON catalog and patches all entries at once. Works with all known SC ROM variants.
+**Windows:** install [Python](https://www.python.org/downloads/) 3.10 or later
+and [MSYS2](https://www.msys2.org/). Then open **MSYS2 UCRT64** from the Start
+menu and run:
 
 ```bash
-python tools/rom_patcher.py \
-  --rom "US Menu Demo 1997C.BIN" \
-  --catalog server/patch_catalog.json \
-  --output SegaChannel_Custom.bin
+pacman -S --needed git make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-zlib
 ```
 
-### Hardware Analysis (`docs/`, `tools/`)
-Complete reverse-engineering of the Sega Channel adapter:
-
-- **Register map**: Bank switching ($A130F0-FA), data port ($A13040), status ($A13042), SRAM overlay
-- **Serial protocol**: Adapter-to-tuner communication via Genesis serial port
-- **Comm buffer**: $FFE1A8 protocol for game selection and download signaling
-- **SCMENU.BIN format**: Entry table structure, category/game records, pointer layout
-- **Entry table**: Full mapping of all 160 entries (10 categories, 50 games, 100+ expanded content blocks)
-
-All decoded from the original ROM dumps using Python + Capstone m68k disassembler.
-
-## Quick Start
+**Linux** (Debian, Ubuntu):
 
 ```bash
-# 1. Start the server (point at your ROM collection)
-cd server
-python web_app.py --roms /path/to/genesis/roms --auto-start
-
-# 2. Open the web UI
-# http://localhost:8080
-
-# 3. Run the emulator with a Sega Channel ROM
-# (Use our Genesis Plus GX fork with SC adapter support)
-SC_SERVER_HOST=127.0.0.1 SC_SERVER_PORT=7654 \
-  ./gen_sdl2 SegaChannel_Custom.bin
+sudo apt install git build-essential libsdl2-dev zlib1g-dev python3-venv
 ```
 
-## The Sega Channel Experience
+### 2. Get both repositories and build the emulator
 
-If you were lucky enough to have Sega Channel as a kid, you remember the rotating monthly menus -- each one themed for the season. Spinning pumpkins for Halloween. Knights and dragons. Snowboarders carving down mountains. A movie theater marquee. Every month brought new games and a fresh look.
+In the same window, on either system:
 
-You remember browsing categories like **"The Arcade"**, **"Sports Arena"**, **"The Dungeon"** and picking from 50 games that were right there, ready to play. No waiting for downloads (okay, maybe a little). No cartridge swapping. Just pure, streamed Genesis gaming.
-
-This project exists to celebrate all of that. Sega Channel was a beautiful oddity -- way ahead of its time, gone too soon, and remembered fondly by everyone who had one.
-
-## Architecture
-
-```
-[Web UI :8080] --> [Flask Server] --> manage ROMs, queue games
-                        |
-              [TCP Server :7654] <--> [Genesis Plus GX + SC Adapter]
-                        |                        |
-                   ROM Library              Menu ROM boots from DRAM
-                   (zipped ROMs)            Games fetched on demand
-                                            Backspace = return to menu
+```bash
+git clone https://github.com/sp00nznet/sega-channel
+git clone https://github.com/sp00nznet/genesis-plus-gx-sega-channel
+cd genesis-plus-gx-sega-channel/sdl
+make -f Makefile.sdl2
 ```
 
-## Credits & Acknowledgments
+This takes a few minutes and leaves `gen_sdl2` (`gen_sdl2.exe` on Windows) in
+that folder. Keep the window open for step 5.
 
-### ROM Preservation
+### 3. Start the server
 
-None of this would be possible without the incredible work of the **[Video Game History Foundation (VGHF)](https://gamehistory.org/segachannel/)** and their collaborators who recovered **144 unique Sega Channel ROMs** -- system menus, exclusive games, prototypes, and variants that were very nearly lost forever.
+Open a second window for the server. **Windows:** in PowerShell, go to the
+`sega-channel` folder (MSYS2 puts it in `C:\msys64\home\<your name>`) and run:
 
-Special thanks to:
+```powershell
+py -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python server\web_app.py --roms "C:\path\to\your\games"
+```
 
-- **Michael Shorrock** -- Former Sega Channel Vice President of Programming, who donated his personal collection
-- **Ray ("Sega Channel Guy")** -- Community member who tracked down former Sega Channel staff and obtained tape backups containing the original data
-- **Chuck Guzis / Sydex** -- Data tape expert who digitized Ray's tape backups (in memoriam)
-- **RisingFromRuins & Nathan Misner (infochunk)** -- Cracked the Sega Channel data formats to extract the ROMs
-- **Dustin Hubbard (Hubz) / [Gaming Alexandria](https://www.gamingalexandria.com/)** -- Hosts and shares the recovered ROM data
-- **[Sega Retro](https://segaretro.org/)**, **[The Cutting Room Floor](https://tcrf.net/)**, and **Hidden Palace** -- For documenting everything known about Sega Channel
+**Linux:**
 
-The full story: ["Don't Just Watch TV: The Secrets of Sega Channel"](https://gamehistory.org/segachannel/) by Phil Salvador, VGHF.
+```bash
+cd sega-channel
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python server/web_app.py --roms /path/to/your/games
+```
 
-### Original Development
+It prints how many games it found and where it listens:
 
-The Sega Channel system software was developed by **Pacific SoftScape Inc.** (1994-1997).
+```
+12 games in C:\path\to\your\games
+Waiting for the emulator on 127.0.0.1:7654
+Web page: http://localhost:8080
+```
 
-Sega Channel was a joint venture between Sega of America, Time Warner Cable, and TCI. The service operated from 1994 to 1998.
+Leave it running and open <http://localhost:8080>.
 
-## Related
+### 4. Put your games in the menu
 
-- **[Genesis Plus GX - Sega Channel Fork](https://github.com/sp00nznet/genesis-plus-gx-sega-channel)** -- Our emulator fork with the Sega Channel adapter mapper
-- **[SGDK](https://github.com/Stephane-D/sgdk)** -- Sega Genesis Development Kit (stretch goal: custom SC ROM from scratch)
-- **[VGHF Sega Channel Article](https://gamehistory.org/segachannel/)** -- The full preservation story
+1. On the **Menu** tab, choose your menu ROM and press **Open**. You see its
+   lists, and for every title the file the server will send.
+2. Change titles and descriptions as you like, or press **Fill with random games
+   of mine**. Press **Save**.
+3. Press **Download patched ROM** and move `sega_channel.bin` into the
+   emulator's `sdl` folder.
 
----
+You can skip this step and use the menu ROM as it is. Titles you don't have then
+show a message when you pick them.
 
-*"Now Playing" never gets old.*
+![The Menu tab with a patched game list](docs/server.png)
+
+### 5. Play
+
+In the window from step 2:
+
+```bash
+./gen_sdl2 sega_channel.bin
+```
+
+The menu takes about ten seconds to appear. Then:
+
+| Key | In the menu | On the controller |
+|---|---|---|
+| Arrows | Move | D-pad |
+| F | Select | START |
+| S | Back | B |
+| A, D | | A, C |
+| Backspace | | Leave the game, back to the menu |
+| Esc | Quit | |
+
+Pick a category with F, a game with F, and F again on **GAME**. The game starts
+after a short loading screen. Backspace returns to the list you came from.
+
+If you see "No Sega Channel server", the server from step 3 isn't running.
+
+## More
+
+**Other computers.** The server only accepts connections from its own computer.
+To play from another one, start it with `--host 0.0.0.0` and set
+`SC_SERVER_HOST` to the server's address before you start the emulator. There is
+no password: anyone on your network can then use the web page, which can also
+delete games. Don't open it to the internet.
+
+**Any game, any time.** Queue a game on the web page's Server tab and it starts
+at the next pick, whatever the title.
+
+**Without the web page:**
+
+```bash
+python server/sc_server.py --roms games                     # only the game server
+python tools/rom_patcher.py --rom menu.bin --list           # what is in a menu ROM
+python tools/menu_matcher.py menu.bin games                 # which of your games it starts
+python tools/rom_patcher.py --rom menu.bin --catalog tools/example_catalog.json --output sega_channel.bin
+```
+
+`--export` writes a ROM's own list as a catalog you can edit.
+
+**How it works:** [the menu format](docs/menu_format.md),
+[the server protocol](docs/protocol.md) and [what the menus tell us about the
+adapter](docs/hardware_map.md). `python -m unittest discover tests` checks the
+server and the patcher with made-up data.
+
+## Credits
+
+The menus survive because people saved them. Thanks to the
+[Video Game History Foundation](https://gamehistory.org/segachannel/), whose
+article tells the whole story, and to:
+
+- Michael Shorrock, former Vice President of Programming at Sega Channel, who
+  donated his collection
+- Ray ("Sega Channel Guy"), who found former staff and their backup tapes
+- Chuck Guzis of Sydex, who read the tapes (in memoriam)
+- RisingFromRuins and Nathan Misner (infochunk), who worked out the data formats
+- Dustin Hubbard (Hubz) of Gaming Alexandria
+- [Sega Retro](https://segaretro.org/), [The Cutting Room
+  Floor](https://tcrf.net/) and Hidden Palace, for their documentation
+
+Pacific SoftScape wrote the original menu software. The emulator is
+[Genesis Plus GX](https://github.com/ekeeke/Genesis-Plus-GX) by Eke-Eke, based on
+Charles MacDonald's Genesis Plus.
+
+## License
+
+This repository is under the [MIT License](LICENSE). The emulator fork is not: it
+keeps the license of Genesis Plus GX, which doesn't allow commercial use.
+
+Sega, Genesis and Sega Channel are trademarks of Sega. This project has no
+connection with Sega.
