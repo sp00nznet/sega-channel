@@ -17,7 +17,7 @@ that emulates the adapter.
 
 | | |
 |---|---|
-| Menu ROMs from June 1995 to 1997 (US, Canadian, PAL) | Yes |
+| Menu ROMs from June 1995 to 1997 (US, Canadian, PAL) | Yes, 43 of the 44 tried. The dump known as 1997L restarts when you pick a game, patched or not |
 | Picking a game starts the one with that title from your folder | Yes, and you can choose the file yourself |
 | Your own categories, titles and descriptions in the menu | Yes, with the menu's graphics and music kept |
 | Going back to the menu from a game | Yes, with Backspace |
