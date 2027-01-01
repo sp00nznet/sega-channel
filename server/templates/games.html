@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Add games</h2>
+  <p>Genesis ROM files you own: .bin, .gen, .md or .smd, or a .zip with one of them. They are copied to
+  <code>{{ library.folder }}</code>.</p>
+  <div class="row">
+    <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data" class="row">
+      <input type="file" name="roms" multiple required accept="{{ extensions }}" aria-label="Game files">
+      <button class="green">Upload</button>
+    </form>
+    <form method="POST" action="{{ url_for('rescan') }}"><button>Read the folder again</button></form>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Games ({{ library.games|length }})</h2>
+  {% if library.games %}
+  <table>
+    <tr><th>Title</th><th>File</th><th>Size</th><th></th></tr>
+    {% for game in library.games.values() %}
+    <tr>
+      <td>{{ game.title }}</td>
+      <td><code>{{ game.path.name }}</code></td>
+      <td>{{ game.size // 1024 }} KB</td>
+      <td>
+        <form method="POST" action="{{ url_for('delete') }}" onsubmit="return confirm('Delete this file from the folder?')">
+          <input type="hidden" name="name" value="{{ game.path.name }}">
+          <button class="red">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>None yet. Upload some, or copy them to the folder and read it again.</p>
+  {% endif %}
+</div>
+{% endblock %}

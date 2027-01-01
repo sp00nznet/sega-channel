@@ -1,0 +1,41 @@
+{
+  "categories": [
+    {"name": "The Arcade", "games": [
+      {"title": "Sonic the Hedgehog 2", "description": "Sonic and Tails race Dr. Robotnik to the seven Chaos Emeralds."},
+      {"title": "Streets of Rage 2", "description": "Clean up the city with your fists. Bring a friend."},
+      {"title": "Gunstar Heroes", "description": "Combine two weapons, grab everything and never stop shooting."},
+      {"title": "Contra: Hard Corps", "description": "Four heroes, branching missions and a boss around every corner."},
+      {"title": "Golden Axe", "description": "Three warriors ride out against Death Adder."},
+      {"title": "Shinobi III", "description": "Joe Musashi returns on horseback and on a surfboard."},
+      {"title": "Vectorman", "description": "An orb-built robot cleans up the Earth, one blast at a time."},
+      {"title": "Comix Zone", "description": "Fight your way out of a comic book, panel by panel."}
+    ]},
+    {"name": "Sports Arena", "games": [
+      {"title": "NBA Jam", "description": "Two on two, no fouls, and the ball is on fire."},
+      {"title": "NHL '94", "description": "Fast ice and one-timers."},
+      {"title": "World Series Baseball", "description": "Step up to the plate for nine innings."},
+      {"title": "Madden NFL '95", "description": "Pick your play and take it to the end zone."}
+    ]},
+    {"name": "Strategy Room", "games": [
+      {"title": "Shining Force II", "description": "Lead a growing army in turn-based battles."},
+      {"title": "Herzog Zwei", "description": "Fly the mech, give the orders, take the bases."},
+      {"title": "Populous", "description": "Raise and lower the land and your followers do the rest."}
+    ]},
+    {"name": "Family Room", "games": [
+      {"title": "Ecco the Dolphin", "description": "Search the oceans for your lost pod."},
+      {"title": "Mega Bomberman", "description": "Drop a bomb, then run. Better with four players."},
+      {"title": "Columns", "description": "Line up three jewels, then line up more."},
+      {"title": "Ristar", "description": "A shooting star with very long arms."}
+    ]},
+    {"name": "The Dungeon", "games": [
+      {"title": "Phantasy Star IV", "description": "Chaz and Alys hunt monsters across three worlds."},
+      {"title": "Sword of Vermilion", "description": "A king's son sets out to collect eight rings."},
+      {"title": "Shining Force", "description": "The first battle against Darksol."}
+    ]},
+    {"name": "Wings & Wheels", "games": [
+      {"title": "Road Rash II", "description": "Race for the prize money and bring a chain."},
+      {"title": "OutRun", "description": "Open road, open top, pick your music."},
+      {"title": "Super Hang-On", "description": "Save the turbo for the straights."}
+    ]}
+  ]
+}

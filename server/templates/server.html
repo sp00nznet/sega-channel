@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="columns">
+  <div class="card">
+    <h2>Server</h2>
+    <p class="state"><span class="dot {{ 'on' if state.server }}"></span>{{ 'Running' if state.server else 'Stopped' }}</p>
+    <p>Waits for the emulator on <code>{{ state.host }}:{{ state.tcp_port }}</code></p>
+    <form method="POST" action="{{ url_for('server_action', action='stop' if state.server else 'start') }}">
+      <button class="{{ 'red' if state.server else 'green' }}">{{ 'Stop' if state.server else 'Start' }}</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Games</h2>
+    <p class="state">{{ library.games|length }} in <code>{{ library.folder }}</code></p>
+    <p>Pick a title in the Sega Channel menu and the server sends the game with that name.</p>
+    <a class="button" href="{{ url_for('games_page') }}">Manage games</a>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Play any game</h2>
+  <p>A game you queue here starts at the next pick in the menu, whatever title you choose there.</p>
+  <form method="POST" action="{{ url_for('queue') }}" class="row">
+    <select name="game_id" aria-label="Game to queue">
+      <option value="0">(nothing queued)</option>
+      {% for id, game in library.games.items() %}
+      <option value="{{ id }}" {{ 'selected' if id == library.queued_id }}>{{ game.title }}</option>
+      {% endfor %}
+    </select>
+    <button class="green">Queue</button>
+    {% if library.queued_id %}<span>Next: {{ library.games[library.queued_id].title }}</span>{% endif %}
+  </form>
+</div>
+
+<div class="card">
+  <h2>Start the emulator</h2>
+  <p>On this computer, run <code>gen_sdl2 sega_channel.bin</code>. To play from another one, set
+  <code>SC_SERVER_HOST</code> there to this computer's address and start the server with <code>--host 0.0.0.0</code>.</p>
+  <p>Arrow keys move, F is START and selects, S is B and goes back, Backspace leaves a game for the menu.</p>
+</div>
+{% endblock %}

@@ -1,2 +1,11 @@
-analysis/
+# Your own files: menu ROMs, games, saves
+*.bin
+*.gen
+*.smd
+*.zip
+/roms/
+/data/
+
+__pycache__/
+.venv/
 .claude/
