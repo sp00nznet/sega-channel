@@ -93,6 +93,8 @@ Web page: http://localhost:8080
 
 Leave it running and open <http://localhost:8080>.
 
+![The Server tab: running, with a small game folder](docs/server.png)
+
 ### 4. Put your games in the menu
 
 1. On the **Menu** tab, choose your menu ROM and press **Open**. You see its
@@ -105,7 +107,7 @@ Leave it running and open <http://localhost:8080>.
 You can skip this step and use the menu ROM as it is. Titles you don't have then
 show a message when you pick them.
 
-![The Menu tab with a patched game list](docs/server.png)
+![The Menu tab with a patched game list](docs/server_menu.png)
 
 ### 5. Play
 
